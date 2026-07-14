@@ -1,76 +1,106 @@
-package com.examly.springapp.model;
+    package com.examly.springapp.model;
 
-import java.util.ArrayList;
-import java.util.List;
+    import com.examly.springapp.enums.ResumeStatus;
+    import com.fasterxml.jackson.annotation.JsonBackReference;
+    import com.fasterxml.jackson.annotation.JsonManagedReference;
+    import jakarta.persistence.*;
+    import jakarta.validation.constraints.NotBlank;
+    import lombok.*;
 
-import javax.persistence.Column;
-import javax.persistence.ElementCollection;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
+    import java.time.LocalDateTime;
+    import java.util.ArrayList;
+    import java.util.List;
 
-@Entity
-public class Resume {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @Entity
+    @Table(name = "resumes")
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public class Resume {
 
-    @Column(nullable = false)
-    private String fullName;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
 
-    @Column(nullable = false)
-    private String email;
+        @NotBlank(message = "Resume title is required")
+        @Column(nullable = false)
+        private String title;
 
-    @Column(nullable = false)
-    private String phone;
+        @Column(length = 2000)
+        private String summary;
 
-    @Column(nullable = false)
-    private String summary;
+        @Enumerated(EnumType.STRING)
+        @Builder.Default
+        private ResumeStatus status = ResumeStatus.DRAFT;
 
-    @ElementCollection
-    private List<String> skills = new ArrayList<>();
+        private LocalDateTime createdAt;
 
-    @ElementCollection
-    private List<String> education = new ArrayList<>();
+        private LocalDateTime updatedAt;
 
-    @ElementCollection
-    private List<String> experience = new ArrayList<>();
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "user_id")
+        @JsonBackReference("user-resume")
+        private User user;
 
-    public Resume() {}
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "template_id")
+        private Template template;
 
-    public Resume(Long id, String fullName, String email, String phone, String summary, List<String> skills, List<String> education, List<String> experience) {
-        this.id = id;
-        this.fullName = fullName;
-        this.email = email;
-        this.phone = phone;
-        this.summary = summary;
-        this.skills = skills;
-        this.education = education;
-        this.experience = experience;
+        @OneToMany(
+                mappedBy = "resume",
+                cascade = CascadeType.ALL,
+                orphanRemoval = true
+        )
+        @JsonManagedReference("resume-education")
+        @Builder.Default
+        private List<Education> educations = new ArrayList<>();
+
+        @OneToMany(
+                mappedBy = "resume",
+                cascade = CascadeType.ALL,
+                orphanRemoval = true
+        )
+        @JsonManagedReference("resume-experience")
+        @Builder.Default
+        private List<Experience> experiences = new ArrayList<>();
+
+        @OneToMany(
+                mappedBy = "resume",
+                cascade = CascadeType.ALL,
+                orphanRemoval = true
+        )
+        @JsonManagedReference("resume-skill")
+        @Builder.Default
+        private List<Skill> skills = new ArrayList<>();
+
+        @OneToMany(
+                mappedBy = "resume",
+                cascade = CascadeType.ALL,
+                orphanRemoval = true
+        )
+        @JsonManagedReference("resume-project")
+        @Builder.Default
+        private List<Project> projects = new ArrayList<>();
+
+        @OneToMany(
+                mappedBy = "resume",
+                cascade = CascadeType.ALL,
+                orphanRemoval = true
+        )
+        @JsonManagedReference("resume-certification")
+        @Builder.Default
+        private List<Certification> certifications = new ArrayList<>();
+
+        @PrePersist
+        public void prePersist() {
+            createdAt = LocalDateTime.now();
+            updatedAt = LocalDateTime.now();
+        }
+
+        @PreUpdate
+        public void preUpdate() {
+            updatedAt = LocalDateTime.now();
+        }
     }
-
-    public Long getId() {return this.id;}
-    public void setId(Long id) {this.id = id;}
-
-    public String getFullName() {return this.fullName;}
-    public void setFullName(String fullName) {this.fullName = fullName;}
-
-    public String getEmail() {return this.email;}
-    public void setEmail(String email) {this.email = email;}
-
-    public String getPhone() {return this.phone;}
-    public void setPhone(String phone) {this.phone = phone;}
-
-    public String getSummary() {return this.summary;}
-    public void setSummary(String summary) {this.summary = summary;}
-
-    public List<String> getSkills() {return this.skills;}
-    public void setSkills(List<String> skills) {this.skills = skills;}
-
-    public List<String> getEducation() {return this.education;}
-    public void setEducation(List<String> education) {this.education = education;}
-
-    public List<String> getExperience() {return this.experience;}
-    public void setExperience(List<String> experience) {this.experience = experience;}
-}
