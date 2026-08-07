@@ -3,17 +3,16 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Project;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ProjectService {
 
-    Project saveProject(Project project);
+    Project addProject(Long resumeId, Project project, String email);
 
-    List<Project> getAllProjects();
+    List<Project> getProjects(Long resumeId, String email);
 
-    Optional<Project> getProjectById(Long id);
+    Project getProject(Long resumeId, Long projectId, String email);
 
-    Project updateProject(Long id, Project project);
+    Project updateProject(Long resumeId, Long projectId, Project project, String email);
 
-    void deleteProject(Long id);
+    void deleteProject(Long resumeId, Long projectId, String email);
 }

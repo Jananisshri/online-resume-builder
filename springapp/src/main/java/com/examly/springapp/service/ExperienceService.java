@@ -3,17 +3,16 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Experience;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ExperienceService {
 
-    Experience saveExperience(Experience experience);
+    Experience addExperience(Long resumeId, Experience experience, String email);
 
-    List<Experience> getAllExperiences();
+    List<Experience> getExperiences(Long resumeId, String email);
 
-    Optional<Experience> getExperienceById(Long id);
+    Experience getExperience(Long resumeId, Long experienceId, String email);
 
-    Experience updateExperience(Long id, Experience experience);
+    Experience updateExperience(Long resumeId, Long experienceId, Experience experience, String email);
 
-    void deleteExperience(Long id);
+    void deleteExperience(Long resumeId, Long experienceId, String email);
 }

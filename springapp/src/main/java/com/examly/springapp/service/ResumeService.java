@@ -3,17 +3,24 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Resume;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ResumeService {
 
-    Resume saveResume(Resume resume);
+    Resume createResume(Resume resume, String email);
 
-    List<Resume> getAllResumes();
+    List<Resume> getMyResumes(String email);
 
-    Optional<Resume> getResumeById(Long id);
+    Resume getResume(Long id, String email);
 
-    Resume updateResume(Long id, Resume resume);
+    Resume updateResume(Long id, Resume resume, String email);
 
-    void deleteResume(Long id);
+    void deleteResume(Long id, String email);
+
+    Resume duplicateResume(Long resumeId, String email);
+
+    List<Resume> searchResumes(String title);
+
+    String shareResume(Long resumeId, String email);
+
+    Resume getSharedResume(String shareToken);
 }

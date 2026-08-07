@@ -2,14 +2,16 @@ package com.examly.springapp.controller;
 
 import com.examly.springapp.model.Project;
 import com.examly.springapp.service.ProjectService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/projects")
+@RequestMapping("/api/resumes/{resumeId}/projects")
 @CrossOrigin(origins = "*")
 public class ProjectController {
 
@@ -17,29 +19,84 @@ public class ProjectController {
     private ProjectService projectService;
 
     @PostMapping
-    public Project createProject(@RequestBody Project project) {
-        return projectService.saveProject(project);
+    public ResponseEntity<Project> addProject(
+            @PathVariable Long resumeId,
+            @Valid @RequestBody Project project,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Project savedProject = projectService.addProject(
+                resumeId,
+                project,
+                email
+        );
+
+        return ResponseEntity.ok(savedProject);
     }
 
     @GetMapping
-    public List<Project> getAllProjects() {
-        return projectService.getAllProjects();
+    public ResponseEntity<List<Project>> getProjects(
+            @PathVariable Long resumeId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                projectService.getProjects(resumeId, email)
+        );
     }
 
-    @GetMapping("/{id}")
-    public Optional<Project> getProjectById(@PathVariable Long id) {
-        return projectService.getProjectById(id);
+    @GetMapping("/{projectId}")
+    public ResponseEntity<Project> getProject(
+            @PathVariable Long resumeId,
+            @PathVariable Long projectId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                projectService.getProject(
+                        resumeId,
+                        projectId,
+                        email
+                )
+        );
     }
 
-    @PutMapping("/{id}")
-    public Project updateProject(@PathVariable Long id,
-                                 @RequestBody Project project) {
-        return projectService.updateProject(id, project);
+    @PutMapping("/{projectId}")
+    public ResponseEntity<Project> updateProject(
+            @PathVariable Long resumeId,
+            @PathVariable Long projectId,
+            @Valid @RequestBody Project project,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Project updatedProject = projectService.updateProject(
+                resumeId,
+                projectId,
+                project,
+                email
+        );
+
+        return ResponseEntity.ok(updatedProject);
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteProject(@PathVariable Long id) {
-        projectService.deleteProject(id);
-        return "Project deleted successfully";
+    @DeleteMapping("/{projectId}")
+    public ResponseEntity<String> deleteProject(
+            @PathVariable Long resumeId,
+            @PathVariable Long projectId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        projectService.deleteProject(
+                resumeId,
+                projectId,
+                email
+        );
+
+        return ResponseEntity.ok("Project deleted successfully");
     }
 }

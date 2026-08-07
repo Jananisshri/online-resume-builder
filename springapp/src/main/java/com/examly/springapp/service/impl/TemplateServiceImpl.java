@@ -40,4 +40,19 @@ public class TemplateServiceImpl implements TemplateService {
     public void deleteTemplate(Long id) {
         templateRepository.deleteById(id);
     }
+
+    @Override
+    public List<Template> getTemplatesByCategory(String category) {
+        return templateRepository.findByCategoryIgnoreCase(category);
+    }
+
+    @Override
+    public List<Template> getPremiumTemplates() {
+        return templateRepository.findByPremiumTrue();
+    }
+
+    @Override
+    public List<String> getTemplateCategories() {
+        return templateRepository.findDistinctCategories();
+    }
 }

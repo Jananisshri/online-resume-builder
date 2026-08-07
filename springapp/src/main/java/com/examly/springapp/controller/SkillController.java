@@ -2,44 +2,73 @@ package com.examly.springapp.controller;
 
 import com.examly.springapp.model.Skill;
 import com.examly.springapp.service.SkillService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/skills")
 @CrossOrigin(origins = "*")
 public class SkillController {
 
     @Autowired
     private SkillService skillService;
 
-    @PostMapping
-    public Skill createSkill(@RequestBody Skill skill) {
-        return skillService.saveSkill(skill);
+    @GetMapping("/api/skills")
+    public ResponseEntity<List<Skill>> getAllSkills() {
+        return ResponseEntity.ok(skillService.getAllSkills());
     }
 
-    @GetMapping
-    public List<Skill> getAllSkills() {
-        return skillService.getAllSkills();
+    @PostMapping("/api/resumes/{resumeId}/skills")
+    public ResponseEntity<Skill> addSkill(
+            @PathVariable Long resumeId,
+            @Valid @RequestBody Skill skill,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                skillService.addSkill(resumeId, skill, authentication.getName()));
     }
 
-    @GetMapping("/{id}")
-    public Optional<Skill> getSkillById(@PathVariable Long id) {
-        return skillService.getSkillById(id);
+    @GetMapping("/api/resumes/{resumeId}/skills")
+    public ResponseEntity<List<Skill>> getSkills(
+            @PathVariable Long resumeId,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                skillService.getSkills(resumeId, authentication.getName()));
     }
 
-    @PutMapping("/{id}")
-    public Skill updateSkill(@PathVariable Long id,
-                             @RequestBody Skill skill) {
-        return skillService.updateSkill(id, skill);
+    @GetMapping("/api/resumes/{resumeId}/skills/{skillId}")
+    public ResponseEntity<Skill> getSkill(
+            @PathVariable Long resumeId,
+            @PathVariable Long skillId,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                skillService.getSkill(resumeId, skillId, authentication.getName()));
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteSkill(@PathVariable Long id) {
-        skillService.deleteSkill(id);
-        return "Skill deleted successfully";
+    @PutMapping("/api/resumes/{resumeId}/skills/{skillId}")
+    public ResponseEntity<Skill> updateSkill(
+            @PathVariable Long resumeId,
+            @PathVariable Long skillId,
+            @Valid @RequestBody Skill skill,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                skillService.updateSkill(resumeId, skillId, skill, authentication.getName()));
+    }
+
+    @DeleteMapping("/api/resumes/{resumeId}/skills/{skillId}")
+    public ResponseEntity<String> deleteSkill(
+            @PathVariable Long resumeId,
+            @PathVariable Long skillId,
+            Authentication authentication) {
+
+        skillService.deleteSkill(resumeId, skillId, authentication.getName());
+        return ResponseEntity.ok("Skill deleted successfully");
     }
 }

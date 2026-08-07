@@ -2,14 +2,16 @@ package com.examly.springapp.controller;
 
 import com.examly.springapp.model.Certification;
 import com.examly.springapp.service.CertificationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/certifications")
+@RequestMapping("/api/resumes/{resumeId}/certifications")
 @CrossOrigin(origins = "*")
 public class CertificationController {
 
@@ -17,29 +19,85 @@ public class CertificationController {
     private CertificationService certificationService;
 
     @PostMapping
-    public Certification createCertification(@RequestBody Certification certification) {
-        return certificationService.saveCertification(certification);
+    public ResponseEntity<Certification> addCertification(
+            @PathVariable Long resumeId,
+            @Valid @RequestBody Certification certification,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Certification savedCertification = certificationService.addCertification(
+                resumeId,
+                certification,
+                email
+        );
+
+        return ResponseEntity.ok(savedCertification);
     }
 
     @GetMapping
-    public List<Certification> getAllCertifications() {
-        return certificationService.getAllCertifications();
+    public ResponseEntity<List<Certification>> getCertifications(
+            @PathVariable Long resumeId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                certificationService.getCertifications(resumeId, email)
+        );
     }
 
-    @GetMapping("/{id}")
-    public Optional<Certification> getCertificationById(@PathVariable Long id) {
-        return certificationService.getCertificationById(id);
+    @GetMapping("/{certificationId}")
+    public ResponseEntity<Certification> getCertification(
+            @PathVariable Long resumeId,
+            @PathVariable Long certificationId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                certificationService.getCertification(
+                        resumeId,
+                        certificationId,
+                        email
+                )
+        );
     }
 
-    @PutMapping("/{id}")
-    public Certification updateCertification(@PathVariable Long id,
-                                             @RequestBody Certification certification) {
-        return certificationService.updateCertification(id, certification);
+    @PutMapping("/{certificationId}")
+    public ResponseEntity<Certification> updateCertification(
+            @PathVariable Long resumeId,
+            @PathVariable Long certificationId,
+            @Valid @RequestBody Certification certification,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Certification updatedCertification =
+                certificationService.updateCertification(
+                        resumeId,
+                        certificationId,
+                        certification,
+                        email
+                );
+
+        return ResponseEntity.ok(updatedCertification);
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteCertification(@PathVariable Long id) {
-        certificationService.deleteCertification(id);
-        return "Certification deleted successfully";
+    @DeleteMapping("/{certificationId}")
+    public ResponseEntity<String> deleteCertification(
+            @PathVariable Long resumeId,
+            @PathVariable Long certificationId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        certificationService.deleteCertification(
+                resumeId,
+                certificationId,
+                email
+        );
+
+        return ResponseEntity.ok("Certification deleted successfully");
     }
 }

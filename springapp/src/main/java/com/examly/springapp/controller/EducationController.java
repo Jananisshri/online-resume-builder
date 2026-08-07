@@ -2,14 +2,16 @@ package com.examly.springapp.controller;
 
 import com.examly.springapp.model.Education;
 import com.examly.springapp.service.EducationService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/educations")
+@RequestMapping("/api/resumes/{resumeId}/educations")
 @CrossOrigin(origins = "*")
 public class EducationController {
 
@@ -17,28 +19,84 @@ public class EducationController {
     private EducationService educationService;
 
     @PostMapping
-    public Education createEducation(@RequestBody Education education) {
-        return educationService.saveEducation(education);
+    public ResponseEntity<Education> addEducation(
+            @PathVariable Long resumeId,
+            @Valid @RequestBody Education education,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Education savedEducation = educationService.addEducation(
+                resumeId,
+                education,
+                email
+        );
+
+        return ResponseEntity.ok(savedEducation);
     }
 
     @GetMapping
-    public List<Education> getAllEducations() {
-        return educationService.getAllEducations();
+    public ResponseEntity<List<Education>> getEducations(
+            @PathVariable Long resumeId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                educationService.getEducations(resumeId, email)
+        );
     }
 
-    @GetMapping("/{id}")
-    public Optional<Education> getEducationById(@PathVariable Long id) {
-        return educationService.getEducationById(id);
+    @GetMapping("/{educationId}")
+    public ResponseEntity<Education> getEducation(
+            @PathVariable Long resumeId,
+            @PathVariable Long educationId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                educationService.getEducation(
+                        resumeId,
+                        educationId,
+                        email
+                )
+        );
     }
 
-    @PutMapping("/{id}")
-    public Education updateEducation(@PathVariable Long id, @RequestBody Education education) {
-        return educationService.updateEducation(id, education);
+    @PutMapping("/{educationId}")
+    public ResponseEntity<Education> updateEducation(
+            @PathVariable Long resumeId,
+            @PathVariable Long educationId,
+            @Valid @RequestBody Education education,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        Education updatedEducation = educationService.updateEducation(
+                resumeId,
+                educationId,
+                education,
+                email
+        );
+
+        return ResponseEntity.ok(updatedEducation);
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteEducation(@PathVariable Long id) {
-        educationService.deleteEducation(id);
-        return "Education deleted successfully";
+    @DeleteMapping("/{educationId}")
+    public ResponseEntity<String> deleteEducation(
+            @PathVariable Long resumeId,
+            @PathVariable Long educationId,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        educationService.deleteEducation(
+                resumeId,
+                educationId,
+                email
+        );
+
+        return ResponseEntity.ok("Education deleted successfully");
     }
 }

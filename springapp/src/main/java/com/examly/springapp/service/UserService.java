@@ -1,19 +1,25 @@
 package com.examly.springapp.service;
 
-import com.examly.springapp.model.User;
+import com.examly.springapp.dto.UserRequestDTO;
+import com.examly.springapp.dto.UserResponseDTO;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface UserService {
 
-    User saveUser(User user);
+    UserResponseDTO createUser(UserRequestDTO request);
 
-    List<User> getAllUsers();
+    List<UserResponseDTO> getAllUsers();
 
-    Optional<User> getUserById(Long id);
+    UserResponseDTO getUserById(Long id);
 
-    User updateUser(Long id, User user);
+    UserResponseDTO updateUser(Long id, UserRequestDTO request);
 
     void deleteUser(Long id);
+
+    UserResponseDTO getProfile(String email);
+
+    UserResponseDTO updateProfile(String email, UserRequestDTO request);
+
+    void deleteAccount(String email);
 }

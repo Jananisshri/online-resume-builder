@@ -3,17 +3,17 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Certification;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface CertificationService {
 
-    Certification saveCertification(Certification certification);
+    Certification addCertification(Long resumeId, Certification certification, String email);
 
-    List<Certification> getAllCertifications();
+    List<Certification> getCertifications(Long resumeId, String email);
 
-    Optional<Certification> getCertificationById(Long id);
+    Certification getCertification(Long resumeId, Long certificationId, String email);
 
-    Certification updateCertification(Long id, Certification certification);
+    Certification updateCertification(Long resumeId, Long certificationId,
+                                      Certification certification, String email);
 
-    void deleteCertification(Long id);
+    void deleteCertification(Long resumeId, Long certificationId, String email);
 }

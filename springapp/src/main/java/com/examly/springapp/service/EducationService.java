@@ -3,17 +3,16 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Education;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface EducationService {
 
-    Education saveEducation(Education education);
+    Education addEducation(Long resumeId, Education education, String email);
 
-    List<Education> getAllEducations();
+    List<Education> getEducations(Long resumeId, String email);
 
-    Optional<Education> getEducationById(Long id);
+    Education getEducation(Long resumeId, Long educationId, String email);
 
-    Education updateEducation(Long id, Education education);
+    Education updateEducation(Long resumeId, Long educationId, Education education, String email);
 
-    void deleteEducation(Long id);
+    void deleteEducation(Long resumeId, Long educationId, String email);
 }

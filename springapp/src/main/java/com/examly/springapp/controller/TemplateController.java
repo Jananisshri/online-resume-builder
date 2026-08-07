@@ -31,8 +31,28 @@ public class TemplateController {
         return templateService.getTemplateById(id);
     }
 
+    @GetMapping("/categories")
+    public List<String> getTemplateCategories() {
+        return templateService.getTemplateCategories();
+    }
+
+    @GetMapping("/premium")
+    public List<Template> getPremiumTemplates() {
+        return templateService.getPremiumTemplates();
+    }
+
+    @GetMapping("/category/{category}")
+    public List<Template> getTemplatesByCategory(
+            @PathVariable String category) {
+
+        return templateService.getTemplatesByCategory(category);
+    }
+
     @PutMapping("/{id}")
-    public Template updateTemplate(@PathVariable Long id, @RequestBody Template template) {
+    public Template updateTemplate(
+            @PathVariable Long id,
+            @RequestBody Template template) {
+
         return templateService.updateTemplate(id, template);
     }
 

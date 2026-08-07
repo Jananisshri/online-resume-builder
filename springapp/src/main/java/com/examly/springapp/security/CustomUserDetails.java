@@ -1,6 +1,7 @@
 package com.examly.springapp.security;
 
 import com.examly.springapp.model.User;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -11,14 +12,16 @@ public class CustomUserDetails implements UserDetails {
 
     private final User user;
 
-    public CustomUserDetails(User user) {
+    public CustomUserDetails(User user){
         this.user = user;
     }
 
     @Override
-    public Collection<? extends org.springframework.security.core.GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
-}
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+        );
+    }
 
     @Override
     public String getPassword() {
@@ -47,6 +50,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return user.getActive();
+        return Boolean.TRUE.equals(user.getActive());
     }
 }

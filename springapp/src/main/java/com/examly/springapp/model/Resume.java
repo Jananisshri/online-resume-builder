@@ -103,4 +103,10 @@
         public void preUpdate() {
             updatedAt = LocalDateTime.now();
         }
+
+        @Column(unique = true)
+        private String shareToken;
+
+        @Builder.Default
+        private Boolean shared = false;
     }

@@ -16,4 +16,10 @@ public interface TemplateService {
     Template updateTemplate(Long id, Template template);
 
     void deleteTemplate(Long id);
+
+    List<Template> getTemplatesByCategory(String category);
+
+    List<Template> getPremiumTemplates();
+
+    List<String> getTemplateCategories();
 }

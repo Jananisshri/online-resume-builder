@@ -3,17 +3,18 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Skill;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface SkillService {
 
-    Skill saveSkill(Skill skill);
+    Skill addSkill(Long resumeId, Skill skill, String email);
+
+    List<Skill> getSkills(Long resumeId, String email);
+
+    Skill getSkill(Long resumeId, Long skillId, String email);
+
+    Skill updateSkill(Long resumeId, Long skillId, Skill skill, String email);
+
+    void deleteSkill(Long resumeId, Long skillId, String email);
 
     List<Skill> getAllSkills();
-
-    Optional<Skill> getSkillById(Long id);
-
-    Skill updateSkill(Long id, Skill skill);
-
-    void deleteSkill(Long id);
 }
